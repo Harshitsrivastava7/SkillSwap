@@ -61,3 +61,89 @@ Review incoming requests and accept suitable matches
 Conduct teaching sessions via your preferred method
 Build your reputation through positive reviews
 
+🏗️ Project Structure
+SkillSwap/
+├── src/
+│   ├── components/          # Reusable UI components
+│   ├── pages/              # Application pages
+│   ├── hooks/              # Custom React hooks
+│   ├── utils/              # Utility functions
+│   ├── styles/             # CSS and styling files
+│   └── services/           # API services
+├── public/                 # Static assets
+├── docs/                   # Documentation files
+└── tests/                  # Test files
+🔧 Technologies Used
+
+Frontend: React.js, HTML5, CSS3, JavaScript
+Backend: Node.js, Express.js
+Database: MongoDB / PostgreSQL
+Authentication: JWT
+Styling: CSS Modules / Styled Components
+Version Control: Git
+
+🤝 Contributing
+We welcome contributions from the community! Here's how you can help:
+
+Fork the repository
+Create a feature branch
+bashgit checkout -b feature/AmazingFeature
+
+Commit your changes
+bashgit commit -m 'Add some AmazingFeature'
+
+Push to the branch
+bashgit push origin feature/AmazingFeature
+
+Open a Pull Request
+
+Contribution Guidelines
+
+Follow the existing code style and conventions
+Write clear commit messages
+Add tests for new features
+Update documentation as needed
+Be respectful and constructive in discussions
+
+📋 Roadmap
+
+ Mobile application development
+ Advanced skill matching algorithm
+ Integration with video calling platforms
+ Gamification features (badges, achievements)
+ Multi-language support
+ Skills verification system
+ Group learning sessions
+ Integration with professional networks
+
+🐛 Known Issues
+
+Currently under active development
+Some features may be in beta testing phase
+
+Please check our Issues page for the most up-to-date list of known bugs and feature requests.
+📄 License
+This project is licensed under the MIT License - see the LICENSE file for details.
+👤 Author
+Harshit Srivastava
+
+GitHub: @Harshitsrivastava7
+LinkedIn: Connect with me <!-- Update with your actual LinkedIn -->
+
+🙏 Acknowledgments
+
+Thanks to all contributors who have helped build this platform
+Inspired by the open-source community's spirit of knowledge sharing
+Special thanks to beta testers and early adopters
+
+📞 Support
+If you encounter any issues or have questions:
+
+Check the FAQ
+Search existing Issues
+Create a new issue if your problem isn't already reported
+Contact the maintainer directly
+
+
+⭐ If you find this project helpful, please give it a star!
+Built with ❤️ for the community of lifelong learners
