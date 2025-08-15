@@ -73,7 +73,6 @@ SkillSwap/
 ├── public/                 # Static assets
 ├── docs/                   # Documentation files
 └── tests/                  # Test files
-🔧 Technologies Used
 
 Frontend: React.js, HTML5, CSS3, JavaScript
 Backend: Node.js, Express.js
