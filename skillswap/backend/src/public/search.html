@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillSwap • Find Helpers</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+      body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#0f172a; color:#e5e7eb; }
+      header { display:flex; align-items:center; gap:12px; padding:16px 24px; border-bottom:1px solid rgba(255,255,255,0.08); position:sticky; top:0; background:linear-gradient(135deg, rgba(99,102,241,0.22), rgba(34,211,238,0.12)); backdrop-filter: blur(10px); box-shadow: 0 6px 24px rgba(99,102,241,0.25); }
+      .brand { display:flex; align-items:center; gap:10px; font-weight:800; }
+      main { max-width:1000px; margin:0 auto; padding:24px; }
+      .bar { display:flex; gap:10px; align-items:center; }
+      input { flex:1; background:#0b1220; color:#e5e7eb; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; outline:none; }
+      input:focus { border-color:#6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.25); }
+      .btn { appearance:none; border:1px solid rgba(255,255,255,0.1); background:linear-gradient(135deg, #6366f1, #22d3ee); color:white; padding:12px 16px; border-radius:10px; font-weight:700; cursor:pointer; }
+      .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:16px; margin-top:20px; }
+      .card { background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:16px; }
+      .pill { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; background:#0b1220; border:1px solid rgba(255,255,255,0.08); border-radius:999px; font-size:12px; }
+      .row { display:flex; gap:12px; align-items:center; }
+      .avatar { width:42px; height:42px; border-radius:999px; background:#0b1220; border:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+      .muted { color:#94a3b8; font-size:12px; }
+      footer { margin-top:32px; padding:20px; color:#94a3b8; border-top:1px solid rgba(255,255,255,0.08); text-align:center; }
+      a { color:#a5b4fc; text-decoration:none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="javascript:void(0)" onclick="safeBack('/dashboard.html')" title="Back" aria-label="Back" style="display:inline-flex; align-items:center; gap:8px; color:#a5b4fc; text-decoration:none; padding:6px 10px; border:1px solid rgba(165,180,252,0.3); border-radius:999px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>Back</span>
+      </a>
+      <img src="/favicon.svg" width="22" height="22" alt="" />
+      <div class="brand">SkillSwap</div>
+      <div style="flex:1"></div>
+      <a href="/" title="Home" aria-label="Home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 11l9-8 9 8"/>
+          <path d="M9 22V12h6v10"/>
+        </svg>
+      </a>
+    </header>
+    <main>
+      <h2>Find helpers</h2>
+      <div class="bar">
+        <span style="position:relative; flex:1;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; left:10px; top:50%; transform:translateY(-50%);">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="q" placeholder="Search skills (e.g., guitar, python, baking)" style="padding-left:34px;" />
+        </span>
+      </div>
+      
+      <div class="grid" id="results"></div>
+      <h3 style="margin-top:28px;" id="featuredHeading">Featured helpers</h3>
+      <div class="grid" id="featured"></div>
+    </main>
+    <footer>
+      © <span id="year"></span> SkillSwap · Find help, offer help · <a href="/">Home</a>
+    </footer>
+    <script>
+      function safeBack(fallback){
+        try{
+          const ref = document.referrer;
+          if(ref && new URL(ref).origin === location.origin){ history.back(); return; }
+        }catch(_){ }
+        location.href = fallback || '/';
+      }
+      const API = location.origin;
+      const token = localStorage.getItem('token');
+      const featured = [
+        { name:'Alex Johnson', email:'alex@example.com', location:'Austin, US', bio:'Gigging guitarist offering beginner to intermediate lessons.', offers:['Guitar','Singing'], wants:['Video Editing','Mixing'] },
+        { name:'Priya Singh', email:'priya@example.com', location:'Bengaluru, IN', bio:'Data viz and dashboards in Python.', offers:['Python','Data Viz'], wants:['Public Speaking'] },
+        { name:'Marco Rossi', email:'marco@example.com', location:'Rome, IT', bio:'Home-cooked Italian classics.', offers:['Italian Cooking'], wants:['English Conversation'] },
+        { name:'Sara Lee', email:'sara@example.com', location:'Seoul, KR', bio:'Design systems and React UI.', offers:['UI Design','React'], wants:['3D Modeling'] },
+        { name:'Diego Alvarez', email:'diego@example.com', location:'Buenos Aires, AR', bio:'Soccer coaching for youth.', offers:['Football Coaching'], wants:['Web Design'] },
+        { name:'Mia Chen', email:'mia@example.com', location:'Taipei, TW', bio:'Mandarin language exchange.', offers:['Mandarin'], wants:['Spanish'] },
+        { name:'Liam O’Connor', email:'liam@example.com', location:'Dublin, IE', bio:'Acoustic/folk songwriting tips.', offers:['Songwriting','Guitar'], wants:['Copywriting'] },
+        { name:'Aisha Omar', email:'aisha@example.com', location:'Nairobi, KE', bio:'Mobile photography composition.', offers:['Photography'], wants:['Video Editing'] },
+        { name:'Noah Williams', email:'noah@example.com', location:'Toronto, CA', bio:'Beginner-friendly coding help.', offers:['JavaScript','React'], wants:['Piano'] },
+        { name:'Elena Petrova', email:'elena@example.com', location:'Sofia, BG', bio:'Yoga and stretching routines.', offers:['Yoga'], wants:['Illustration'] },
+        { name:'Kenji Tanaka', email:'kenji@example.com', location:'Osaka, JP', bio:'Home barista, latte art basics.', offers:['Coffee Brewing'], wants:['English Conversation'] },
+        { name:'Fatima Zahra', email:'fatima@example.com', location:'Casablanca, MA', bio:'Traditional Moroccan cuisine.', offers:['Moroccan Cooking'], wants:['French Conversation'] },
+      ];
+
+      function toDisplayUser(u){
+        if(u.userSkills){
+          const offers = u.userSkills.filter(x=>x.type==='OFFER').map(x=>x.skill?.name).filter(Boolean);
+          const wants = u.userSkills.filter(x=>x.type==='WANT').map(x=>x.skill?.name).filter(Boolean);
+          return { id:u.id, name:u.name, email:u.email, location:u.location||'', bio:u.bio||'', offers, wants, avatar:u.avatarUrl||'' };
+        }
+        return u;
+      }
+
+function cardHtml(user){
+        const avatarSrc = (user.avatar && user.avatar.length)
+          ? user.avatar
+          : `https://api.dicebear.com/8.x/initials/svg?seed=${encodeURIComponent(user.name||'User')}`;
+        const avatar = `<img src="${avatarSrc}" alt="" style="width:100%;height:100%;object-fit:cover;"/>`;
+        const offersHtml = (user.offers||[]).map(s=>`<span class="pill">${s}</span>`).join(' ');
+        const wantsHtml = (user.wants||[]).map(s=>`<span class="pill" style="border-color:#f59e0b;color:#fcd34d;">${s}</span>`).join(' ');
+        const chat = user.id ? `<a class="btn" href="/chat.html?userId=${encodeURIComponent(user.id)}">Chat</a>` : `<button class="btn" disabled title="Demo profile">Chat</button>`;
+        const nameLink = user.id
+          ? `<a href="/chat.html?userId=${encodeURIComponent(user.id)}" style="color:#e5e7eb; text-decoration:none;">${user.name}</a>`
+          : `<a href="#" onclick="openDemo('${encodeURIComponent(user.name)}','${encodeURIComponent((user.offers||[]).join(', '))}','${encodeURIComponent((user.wants||[]).join(', '))}','${encodeURIComponent(user.bio||'')}','${encodeURIComponent(user.location||'')}')" style="color:#e5e7eb; text-decoration:none;">${user.name}</a>`;
+        return `
+        <div class="card">
+          <div class="row">
+            <div class="avatar">${avatar}</div>
+            <div>
+              <strong>${nameLink}</strong>
+              <div class="muted">${user.location||''} ${user.email? '· '+user.email : ''}</div>
+            </div>
+          </div>
+          <div class="muted" style="margin-top:8px;">${user.bio||''}</div>
+          <div style="margin-top:10px;"><div class="muted">Offers</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${offersHtml}</div></div>
+          <div style="margin-top:10px;"><div class="muted">Wants</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${wantsHtml}</div></div>
+          <div style="margin-top:12px; display:flex; gap:8px;">${chat}</div>
+        </div>`;
+      }
+      document.getElementById('featured').innerHTML = featured.map(cardHtml).join('');
+      function toggleFeatured(show){
+        document.getElementById('featured').style.display = show ? 'grid' : 'none';
+        const h = document.getElementById('featuredHeading'); if(h) h.style.display = show ? 'block' : 'none';
+      }
+      function getQuery(name){ const m = location.search.match(new RegExp('[?&]'+name+'=([^&]+)')); return m? decodeURIComponent(m[1]) : ''; }
+      function renderNoResults(message){
+        document.getElementById('results').innerHTML = `<div class="card"><div class="muted">${message}</div></div>`;
+      }
+
+      function renderDemoUser({ need, offer }){
+        const demo = { name:'Demo Helper', email:'demo@example.com', location:'Online', bio:`Can help with ${need}. Looking to learn ${offer}.`, offers:[need], wants:[offer], avatar:'' };
+        document.getElementById('results').innerHTML = cardHtml(demo);
+      }
+
+      function openDemo(nameEnc, offersEnc, wantsEnc, bioEnc, locEnc){
+        const name = decodeURIComponent(nameEnc);
+        const offers = (decodeURIComponent(offersEnc||'')||'').split(',').map(s=>s.trim()).filter(Boolean);
+        const wants = (decodeURIComponent(wantsEnc||'')||'').split(',').map(s=>s.trim()).filter(Boolean);
+        const bio = decodeURIComponent(bioEnc||'');
+        const loc = decodeURIComponent(locEnc||'');
+        const demo = { name, email:'demo@example.com', location:loc||'Online', bio, offers, wants, avatar:'' };
+        document.getElementById('results').innerHTML = cardHtml(demo);
+        toggleFeatured(false);
+      }
+
+      async function doSearch(){
+        const mode = getQuery('mode');
+        if(mode === 'mutual'){
+          const need = getQuery('need');
+          const offer = getQuery('offer');
+          if(!need || !offer){ document.getElementById('results').innerHTML = ''; alert('Both required.'); return; }
+          const res = await fetch(API + '/api/users/matches?need=' + encodeURIComponent(need) + '&offer=' + encodeURIComponent(offer), { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+          const users = await res.json().catch(()=>[]);
+          const display = users.map(toDisplayUser);
+          toggleFeatured(false);
+          if(display.length === 0){
+            // If no strict matches in DB, show a demo profile fallback
+            renderDemoUser({ need, offer });
+          } else {
+            document.getElementById('results').innerHTML = display.map(cardHtml).join('');
+          }
+          document.getElementById('q').value = need;
+          return;
+        }
+        const q = document.getElementById('q').value.trim() || getQuery('q');
+        if(!q){ document.getElementById('results').innerHTML = ''; toggleFeatured(true); return; }
+        const url = API + '/api/users/search?q=' + encodeURIComponent(q) + '&strict=1';
+        const res = await fetch(url, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+        const users = await res.json().catch(()=>[]);
+        const qLower = q.toLowerCase();
+        const display = users.map(toDisplayUser).filter(u => (u.offers||[]).some(n => (n||'').toLowerCase() === qLower));
+        toggleFeatured(false);
+        if(display.length === 0){
+          renderNoResults('No users found with that exact skill.');
+        } else {
+          document.getElementById('results').innerHTML = display.map(cardHtml).join('');
+        }
+      }
+      document.getElementById('q').addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch(); }});
+      
+      document.getElementById('year').textContent = new Date().getFullYear();
+      const preset = getQuery('q'); if(preset){ document.getElementById('q').value = preset; }
+      doSearch();
+    </script>
+  </body>
+  </html>
+
+

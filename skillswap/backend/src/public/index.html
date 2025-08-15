@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillSwap</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+      :root { --bg: #0f172a; --card: #111827; --accent: #6366f1; --muted: #94a3b8; }
+      html,body { height:100%; }
+      body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background: radial-gradient(1200px 600px at 10% 10%, rgba(99, 102, 241, 0.15), transparent), radial-gradient(900px 500px at 90% 20%, rgba(14,165,233,0.15), transparent), var(--bg); color:#e5e7eb; }
+      .container { display:grid; place-items:center; min-height:100%; padding:24px; }
+      .card { width:100%; max-width:1040px; background:linear-gradient(180deg, rgba(255,255,255,0.06), rgba(255,255,255,0.03)); border:1px solid rgba(255,255,255,0.08); border-radius:24px; padding:40px; position:relative; overflow:hidden; backdrop-filter: blur(10px); }
+      .grid { display:grid; grid-template-columns: 1fr; gap:32px; }
+      @media(min-width: 900px){ .grid { grid-template-columns: 1.2fr 1fr; } }
+      .title { font-size: clamp(32px, 4vw, 52px); line-height:1.1; font-weight:800; margin:0 0 16px; letter-spacing:-0.02em; }
+      .subtitle { color: var(--muted); font-size: clamp(14px, 1.6vw, 18px); margin:0 0 24px; }
+      .cta { display:flex; gap:12px; flex-wrap:wrap; }
+      .btn { appearance:none; border:1px solid rgba(255,255,255,0.1); background:rgba(99,102,241,0.15); color:white; padding:12px 18px; border-radius:12px; font-weight:600; cursor:pointer; transition: transform .12s ease, background .2s ease, border .2s ease; }
+      .btn:hover { transform: translateY(-2px); border-color: rgba(255,255,255,0.25); }
+      .btn.primary { background: linear-gradient(135deg, #6366f1, #22d3ee); border:none; }
+      .muted { color: var(--muted); font-size: 13px; }
+      .panel { background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:20px; }
+      .field { display:flex; flex-direction:column; gap:8px; margin-bottom:14px; }
+      label { color:#cbd5e1; font-size:13px; }
+      input { background:#0b1220; color:#e5e7eb; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px 12px; outline:none; }
+      input:focus { border-color:#6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.25); }
+      .split { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+      .logo { display:inline-flex; align-items:center; gap:10px; font-weight:800; text-transform:uppercase; letter-spacing:0.1em; color:white; }
+      .logo-dot { width:10px; height:10px; border-radius:999px; background:linear-gradient(135deg, #6366f1, #22d3ee); box-shadow: 0 0 24px rgba(99,102,241,0.6); }
+      .hero-illus { position:absolute; inset:auto -20% -20% auto; width:420px; height:420px; border-radius:999px; background:radial-gradient(closest-side, rgba(34,211,238,0.2), transparent), radial-gradient(closest-side, rgba(99,102,241,0.15), transparent); filter: blur(24px); pointer-events:none; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="card">
+        <div class="hero-illus"></div>
+        <div class="grid">
+          <section>
+            <div class="logo">
+              <svg width="28" height="28" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#6366f1"/>
+                    <stop offset="100%" stop-color="#22d3ee"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="32" cy="32" r="28" fill="url(#g1)" opacity="0.2"/>
+                <path d="M20 36c0 6 5 11 11 11s11-5 11-11" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M44 28c0-6-5-11-11-11s-11 5-11 11" stroke="url(#g1)" stroke-width="4" stroke-linecap="round"/>
+                <path d="M24 24l-6 6 6 6" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M40 24l6 6-6 6" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>SkillSwap</span>
+            </div>
+            <h1 class="title">Trade skills, not money.</h1>
+            <p class="subtitle">Offer what you know. Learn what you want. Connect with people nearby or around the world and swap value instantly.</p>
+            <div class="cta">
+              <button class="btn primary" onclick="show('signup')">Create your free account</button>
+              <button class="btn" onclick="show('signin')">I already have an account</button>
+            </div>
+            <p class="muted">No credit card. No subscriptions. Just people helping people.</p>
+          </section>
+          <section>
+            <div class="panel">
+              <div id="signin" style="display:none;">
+                <h3>Sign in</h3>
+                <form id="signinForm">
+                  <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" name="email" type="email" required />
+                  </div>
+                  <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" required />
+                  </div>
+                  <button class="btn primary" type="submit">Sign in</button>
+                </form>
+              </div>
+              <div id="signup">
+                <h3>Create your account</h3>
+                <form id="signupForm">
+                  <div class="split">
+                    <div class="field">
+                      <label for="name">Name</label>
+                      <input id="name" name="name" type="text" required />
+                    </div>
+                    <div class="field">
+                      <label for="email2">Email</label>
+                      <input id="email2" name="email" type="email" required />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="password2">Password</label>
+                    <input id="password2" name="password" type="password" minlength="6" required />
+                  </div>
+                  <div class="field">
+                    <label for="have">Skills you have (comma separated)</label>
+                    <input id="have" name="have" placeholder="e.g., Guitar, Python" />
+                  </div>
+                  <button class="btn primary" type="submit">Create account</button>
+                </form>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <script>
+      const API = location.origin;
+      function show(which){
+        document.getElementById('signin').style.display = which==='signin'?'block':'none';
+        document.getElementById('signup').style.display = which==='signup'?'block':'none';
+      }
+      document.getElementById('signinForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const form = e.target;
+        const fd = new FormData(form);
+        const payload = { email: fd.get('email'), password: fd.get('password') };
+        const res = await fetch(API + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json().catch(()=>({ message: 'Unexpected server response' }));
+        if(!res.ok){ alert(data.message||'Login failed'); return; }
+        localStorage.setItem('token', data.token);
+        location.href = '/dashboard.html';
+      });
+      document.getElementById('signupForm').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const form = e.target;
+        const fd = new FormData(form);
+        const payload = { name: fd.get('name'), email: fd.get('email'), password: fd.get('password') };
+        const res = await fetch(API + '/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const data = await res.json().catch(()=>({ message: 'Unexpected server response' }));
+        if(!res.ok){
+          const firstError = Array.isArray(data.errors) && data.errors.length ? data.errors[0].msg : null;
+          alert(firstError || data.message || 'Sign up failed');
+          return;
+        }
+        localStorage.setItem('token', data.token);
+        const have = (fd.get('have')||'').split(',').map(s=>s.trim()).filter(Boolean);
+        if(have.length){
+          await fetch(API + '/api/users/me', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + data.token },
+            body: JSON.stringify({ skillsOffered: have })
+          }).catch(()=>{});
+        }
+        location.href = '/dashboard.html';
+      });
+    </script>
+  </body>
+  </html>
+
+

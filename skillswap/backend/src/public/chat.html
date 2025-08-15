@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillSwap • Chat</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+      body { margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:#0f172a; color:#e5e7eb; display:flex; flex-direction:column; height:100vh; }
+      header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,0.08); background:rgba(15,23,42,0.7); backdrop-filter: blur(8px); }
+      .brand { display:flex; align-items:center; gap:10px; font-weight:800; }
+      main { flex:1; display:flex; flex-direction:column; padding:16px; max-width:900px; width:100%; margin:0 auto; }
+      #messages { flex:1; overflow:auto; display:flex; flex-direction:column; gap:8px; }
+      .bubble { max-width:70%; padding:10px 12px; border-radius:12px; }
+      .me { background:#1d4ed8; align-self:flex-end; }
+      .them { background:#0b1220; border:1px solid rgba(255,255,255,0.08); }
+      form { display:flex; gap:8px; }
+      input { flex:1; background:#0b1220; color:#e5e7eb; border:1px solid rgba(255,255,255,0.08); border-radius:10px; padding:12px; outline:none; }
+      .btn { appearance:none; border:1px solid rgba(255,255,255,0.1); background:linear-gradient(135deg, #6366f1, #22d3ee); color:white; padding:12px 16px; border-radius:10px; font-weight:700; cursor:pointer; }
+    </style>
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js" integrity="sha384-Ub5W8VZC9yBXr8t4QGfLh1pSg4o3q3iN5W3oYF8mQAHm9lV3m2qU6dVdU4b1+q9K" crossorigin="anonymous"></script>
+  </head>
+  <body>
+    <header>
+      <img src="/favicon.svg" width="22" height="22" alt="" />
+      <div class="brand">SkillSwap</div>
+      <div style="flex:1"></div>
+      <a href="javascript:void(0)" onclick="safeBack('/search.html')" title="Back" aria-label="Back" style="display:inline-flex; align-items:center; gap:8px; color:#a5b4fc; text-decoration:none; padding:6px 10px; border:1px solid rgba(165,180,252,0.3); border-radius:999px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a5b4fc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        <span>Back</span>
+      </a>
+    </header>
+    <main>
+      <div id="messages"></div>
+      <form id="form">
+        <input id="text" placeholder="Write a message" />
+        <button class="btn" type="submit">Send</button>
+      </form>
+    </main>
+    <script>
+      function safeBack(fallback){
+        try{
+          const ref = document.referrer;
+          if(ref && new URL(ref).origin === location.origin){ history.back(); return; }
+        }catch(_){ }
+        location.href = fallback || '/';
+      }
+      const API = location.origin;
+      const token = localStorage.getItem('token');
+      let me = localStorage.getItem('meId');
+      function getQuery(name){ const m = location.search.match(new RegExp('[?&]'+name+'=([^&]+)')); return m? decodeURIComponent(m[1]) : ''; }
+      const otherUserId = getQuery('userId');
+      if(!token){ alert('Please sign in'); location.href='/'; }
+
+      async function loadHistory(){
+        const res = await fetch(API + '/api/messages/' + otherUserId, { headers: { Authorization: 'Bearer ' + token } });
+        const data = await res.json();
+        const list = data.messages || [];
+        const box = document.getElementById('messages');
+        box.innerHTML = '';
+        for(const m of list){
+          const div = document.createElement('div');
+          div.className = 'bubble ' + (m.senderId === me ? 'me' : 'them');
+          div.textContent = m.content;
+          box.appendChild(div);
+        }
+        box.scrollTop = box.scrollHeight;
+      }
+
+      async function initMe(){
+        if(me) return;
+        const res = await fetch(API + '/api/users/me', { headers: { Authorization: 'Bearer ' + token } });
+        if(!res.ok){ alert('Please sign in'); location.href='/'; return; }
+        const u = await res.json();
+        me = u.id;
+        localStorage.setItem('meId', me);
+      }
+
+      (async ()=>{
+        await initMe();
+        await loadHistory();
+      })();
+
+      const socket = io(API, { transports:['websocket'] });
+      socket.on('connect', ()=>{ if(localStorage.getItem('meId')) socket.emit('join', localStorage.getItem('meId')); });
+      socket.on('connect_error', (e)=>{ console.error('Socket error', e); });
+      socket.on('message:new', ({ conversationId, message })=>{
+        if(!message) return;
+        const div = document.createElement('div');
+        div.className = 'bubble ' + (message.senderId === localStorage.getItem('meId') ? 'me' : 'them');
+        div.textContent = message.content;
+        document.getElementById('messages').appendChild(div);
+      });
+
+      document.getElementById('form').addEventListener('submit', async (e)=>{
+        e.preventDefault();
+        const text = document.getElementById('text').value.trim();
+        if(!text) return;
+        const res = await fetch(API + '/api/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ recipientId: otherUserId, content: text })
+        });
+        const data = await res.json();
+        if(res.ok){
+          const div = document.createElement('div');
+          div.className = 'bubble me';
+          div.textContent = text;
+          document.getElementById('messages').appendChild(div);
+          document.getElementById('text').value='';
+        } else {
+          alert(data.message||'Failed to send');
+        }
+      });
+    </script>
+  </body>
+  </html>
+
+
